@@ -1,5 +1,7 @@
 # Bitcoin Price Analysis & NBA Team Data Exploration
 
+**Live site:** https://siddhubn.github.io/pycoingecko-api/
+
 ## Overview
 This Python script performs two main tasks:
 1. Fetches and processes **Bitcoin price data** using the CoinGecko API to create a **candlestick-like dataset**.

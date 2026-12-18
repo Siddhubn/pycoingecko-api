@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pycoingecko-api — Bitcoin prices and NBA team games</title>
+  <meta name="description" content="A short Python script that pulls 30 days of Bitcoin USD prices from CoinGecko and loads Golden State Warriors game data from the NBA stats API.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="canonical" href="https://siddhubn.github.io/pycoingecko-api/">
+  <meta property="og:title" content="pycoingecko-api">
+  <meta property="og:description" content="A short Python script that pulls 30 days of Bitcoin USD prices from CoinGecko and loads Golden State Warriors game data from the NBA stats API.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://siddhubn.github.io/pycoingecko-api/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#content">pycoingecko-api</a>
+      <nav class="site-nav" aria-label="Sections">
+        <ul>
+          <li><a href="#what">What it is</a></li>
+          <li><a href="#used">Where it's used</a></li>
+          <li><a href="#run">Run locally</a></li>
+          <li><a href="#stack">Tech stack</a></li>
+          <li><a href="#future">Future scope</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="content">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">Python · pandas · APIs</p>
+          <h1 id="content" tabindex="-1">pycoingecko-api</h1>
+          <p class="tagline">Fetch Bitcoin price history from CoinGecko, then pull NBA team and game rows for a quick look at the Warriors.</p>
+          <ul class="badges" aria-label="Technologies">
+            <li>Python</li>
+            <li>pandas</li>
+            <li>matplotlib</li>
+            <li>pycoingecko</li>
+            <li>nba_api</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-github" href="https://github.com/Siddhubn/pycoingecko-api">View on GitHub</a>
+          </div>
+        </div>
+        <aside class="hero-aside">
+          <svg class="mark" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+            <rect x="18" y="18" width="124" height="124" stroke="#ffffff" stroke-width="3"/>
+            <path d="M34 110 L58 78 L78 92 L104 52 L126 70" stroke="#e10600" stroke-width="3" fill="none"/>
+            <circle cx="34" cy="110" r="4" fill="#ffffff"/>
+            <circle cx="58" cy="78" r="4" fill="#ffffff"/>
+            <circle cx="78" cy="92" r="4" fill="#ffffff"/>
+            <circle cx="104" cy="52" r="4" fill="#ffffff"/>
+            <circle cx="126" cy="70" r="4" fill="#e10600"/>
+            <path d="M34 128 h20 M62 128 h20 M90 128 h20 M118 128 h20" stroke="#a3a3a3" stroke-width="3"/>
+          </svg>
+          <dl class="aside-facts">
+            <div>
+              <dt>Bitcoin</dt>
+              <dd>30 days of USD prices</dd>
+            </div>
+            <div>
+              <dt>Candles</dt>
+              <dd>min, max, first, last</dd>
+            </div>
+            <div>
+              <dt>NBA</dt>
+              <dd>Warriors team + games</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="what" aria-labelledby="what-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">01</p>
+          <h2 id="what-heading">What it is</h2>
+        </div>
+        <div class="prose">
+          <p>This repo is one script, <code>apis.py</code>. It talks to two public APIs and prints pandas tables along the way. There is no web server and no config file.</p>
+          <p>First it creates a <code>CoinGeckoAPI</code> client and calls <code>get_coin_market_chart_by_id</code> for <code>bitcoin</code> in <code>usd</code> over the last <code>30</code> days. The <code>prices</code> list becomes a DataFrame with <code>Timestamp</code> and <code>Price</code>. Timestamps are converted with <code>unit='ms'</code>, then the script groups by calendar day and aggregates min, max, first, and last price.</p>
+          <p>Next it loads every NBA team through <code>nba_api.stats.static.teams.get_teams()</code>, turns that JSON into a DataFrame with a small <code>json_to_dict</code> helper, and filters rows where <code>nickname</code> is <code>Warriors</code>. It then builds a <code>LeagueGameFinder</code> for that team id and takes the first returned DataFrame. Near the end it starts a matplotlib figure and tries to plot home and away <code>Plus_Minus</code> series.</p>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <h3>CoinGecko prices</h3>
+            <p><code>pycoingecko</code> returns market chart points. The script keeps the <code>prices</code> series and prints the derived <code>Date</code> column.</p>
+          </article>
+          <article class="card">
+            <h3>Daily candles</h3>
+            <p>A <code>groupby</code> on the date builds a candlestick-style table: min, max, first, and last price for each day.</p>
+          </article>
+          <article class="card">
+            <h3>NBA teams table</h3>
+            <p><code>get_teams()</code> feeds <code>json_to_dict</code>, then <code>pd.DataFrame</code>. The head of that table is printed.</p>
+          </article>
+          <article class="card">
+            <h3>Warriors games</h3>
+            <p>The Warriors row is filtered by nickname. <code>LeagueGameFinder</code> loads that team's games into <code>games</code>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="used" aria-labelledby="used-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">02</p>
+          <h2 id="used-heading">Where it's used</h2>
+        </div>
+        <div class="prose">
+          <p>You run it on your own machine. It is a learning notebook-style script: call an API, shape a DataFrame, print a few results, and sketch a plot.</p>
+        </div>
+        <div class="split-grid">
+          <article class="card">
+            <h3>Price history practice</h3>
+            <p>Walk through CoinGecko market chart data and turn raw timestamps into a daily open-high-low-close style table.</p>
+          </article>
+          <article class="card">
+            <h3>Sports stats practice</h3>
+            <p>Load the static NBA team list, pick one franchise, and pull its recent games through <code>nba_api</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Local exploration</h3>
+            <p>Print intermediate frames and open a matplotlib window. Nothing is written to disk and nothing is served over HTTP.</p>
+          </article>
+          <article class="card">
+            <h3>Bug-fix notes</h3>
+            <p>The README already lists broken lines in the script. The file is useful as a small set of fixes to work through.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="run" aria-labelledby="run-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">03</p>
+          <h2 id="run-heading">Run it locally</h2>
+        </div>
+        <div class="prose">
+          <h3>Prerequisites</h3>
+          <ul class="plain-list">
+            <li>Python 3 with <code>pip</code>.</li>
+            <li>Network access so CoinGecko and the NBA stats endpoints can respond.</li>
+            <li>No environment variables. The script hardcodes the coin id, currency, day window, and team nickname.</li>
+          </ul>
+        </div>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Clone and install</p>
+            <div class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-install" aria-label="Copy install commands">
+              <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+              <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+            </button>
+            <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-install">git clone https://github.com/Siddhubn/pycoingecko-api.git
+cd pycoingecko-api
+pip install pandas matplotlib pycoingecko nba_api</code></pre>
+        </div>
+        <p>There is no <code>requirements.txt</code> in the repo. The install line above matches the README Prerequisites block.</p>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Start</p>
+            <div class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-run" aria-label="Copy start command">
+              <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+              <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+            </button>
+            <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-run">python apis.py</code></pre>
+        </div>
+        <p>The only Python file in the repo is <code>apis.py</code>. The README still says <code>python script.py</code>; that path is not present, so follow the file on disk.</p>
+        <p>As written today, the script stops on known bugs before a full clean run finishes. See Future scope for the lines the README already flags.</p>
+      </div>
+    </section>
+
+    <section class="section" id="stack" aria-labelledby="stack-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">04</p>
+          <h2 id="stack-heading">Tech stack</h2>
+        </div>
+        <ul class="stack">
+          <li>
+            <strong>Python</strong>
+            <p>Single module <code>apis.py</code>. No package layout, tests, or CLI entry point.</p>
+          </li>
+          <li>
+            <strong>pycoingecko</strong>
+            <p><code>CoinGeckoAPI().get_coin_market_chart_by_id(id="bitcoin", vs_currency='usd', days=30)</code>.</p>
+          </li>
+          <li>
+            <strong>pandas</strong>
+            <p>Builds the price DataFrame, the daily candle aggregate, and the NBA teams DataFrame.</p>
+          </li>
+          <li>
+            <strong>nba_api</strong>
+            <p><code>nba_api.stats.static.teams</code> for the team list and <code>nba_api.stats.endpoints.leaguegamefinder</code> for games.</p>
+          </li>
+          <li>
+            <strong>matplotlib</strong>
+            <p>Imported twice in the script. Used for the home and away <code>Plus_Minus</code> plot near the end.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="future" aria-labelledby="future-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">05</p>
+          <h2 id="future-heading">Future scope</h2>
+        </div>
+        <div class="prose">
+          <p>These are the next steps already implied by the code and the README, not a new product plan.</p>
+        </div>
+        <ol class="steps">
+          <li>Fix the candle group key. <code>apis.py</code> uses <code>data.Date.dt.data</code>; the README says it should be <code>.dt.date</code>.</li>
+          <li>Fix the Warriors id line. <code>df_warriors[[id]]</code> is invalid Python as written. Pull the team id from the filtered DataFrame the way the README describes.</li>
+          <li>Define <code>games_home</code> and <code>games_away</code> before plotting. Both names are used at the bottom of <code>apis.py</code> and never assigned.</li>
+          <li>Point the README Usage block at <code>python apis.py</code>. It still tells you to run <code>script.py</code>, which is not in the tree.</li>
+          <li>Add a <code>requirements.txt</code> that lists <code>pandas</code>, <code>matplotlib</code>, <code>pycoingecko</code>, and <code>nba_api</code>, matching the README install line.</li>
+          <li>Add the MIT <code>LICENSE</code> file the README claims, or change the License section so it matches what is actually in the repo.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Built by <a href="https://github.com/Siddhubn">Siddharth B N</a></p>
+    </div>
+  </footer>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75"></rect>
+      <path d="M16 8V5H4v12h3" fill="none" stroke="currentColor" stroke-width="1.75"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12.5 10 17.5 19 7.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+  </svg>
+  <script src="script.js"></script>
+</body>
+</html>
