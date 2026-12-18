@@ -1,6 +1,6 @@
 # Bitcoin Price Analysis & NBA Team Data Exploration
 
-**Live site:** https://siddhubn.github.io/pycoingecko-api/
+**More Clarity at :** https://siddhubn.github.io/pycoingecko-api/
 
 ## Overview
 This Python script performs two main tasks:
